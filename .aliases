@@ -1,5 +1,7 @@
-# Use z for navidation
-alias cd="z"
+# Use zoxide for navigation (only alias cd if zoxide is available)
+if command -v zoxide &> /dev/null; then
+  alias cd="z"
+fi
 
 # mv, rm, cp
 alias mv='mv -v'
@@ -105,8 +107,8 @@ alias emptytrash=" \
     sudo rm -rfv /Volumes/*/.Trashes; \
     rm -rfv ~/.Trash/*; \
     sudo rm -v /private/var/vm/sleepimage; \
-    rm -rv \"~/Library/Application Support/stremio/Cache\";  \
-    rm -rv \"~/Library/Application Support/stremio/stremio-cache\" \
+    rm -rfv \"$HOME/Library/Application Support/stremio/Cache\"; \
+    rm -rfv \"$HOME/Library/Application Support/stremio/stremio-cache\" \
 "
 
 # Python

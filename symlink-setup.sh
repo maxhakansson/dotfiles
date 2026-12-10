@@ -29,12 +29,12 @@ answer_is_yes() {
 
 ask() {
     print_question "$1"
-    read
+    read -r
 }
 
 ask_for_confirmation() {
     print_question "$1 (y/n) "
-    read -n 1
+    read -r -n 1
     printf "\n"
 }
 
@@ -65,7 +65,7 @@ execute() {
 }
 
 get_answer() {
-    printf "$REPLY"
+    printf '%s' "$REPLY"
 }
 
 
@@ -108,10 +108,51 @@ print_success() {
 #
 
 
-# finds all .dotfiles in this folder
-declare -a FILES_TO_SYMLINK=$(find . -type f -maxdepth 1 -name ".*" -not -name .DS_Store -not -name .git | sed -e 's|//|/|' | sed -e 's|./.|.|')
-FILES_TO_SYMLINK="$FILES_TO_SYMLINK bin" # add the binaries
+# find all dotfiles in this folder (files only; .ssh/ etc. are linked in extra_links)
+FILES_TO_SYMLINK=()
+while IFS= read -r f; do
+    FILES_TO_SYMLINK+=("${f#./}")
+done < <(find . -maxdepth 1 -type f -name ".*" -not -name .DS_Store -not -name .git)
+FILES_TO_SYMLINK+=("bin") # add the binaries
 
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# links $1 (source) to $2 (target), prompting before overwriting anything
+link_file() {
+    local sourceFile="$1"
+    local targetFile="$2"
+
+    if [ -e "$targetFile" ]; then
+        if [ "$(readlink "$targetFile")" != "$sourceFile" ]; then
+
+            ask_for_confirmation "'$targetFile' already exists, do you want to overwrite it?"
+            if answer_is_yes; then
+                rm -rf "$targetFile"
+                execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
+            else
+                print_error "$targetFile → $sourceFile"
+            fi
+
+        else
+            print_success "$targetFile → $sourceFile"
+        fi
+    else
+        execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
+    fi
+}
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# additional links that aren't plain dotfiles in the repo root
+extra_links() {
+    mkdir -p "$HOME/.config" "$HOME/.ssh"
+
+    link_file "$(pwd)/starship.toml" "$HOME/.config/starship.toml"
+    link_file "$(pwd)/.ssh/config"   "$HOME/.ssh/config"
+    link_file "$(pwd)/crontab"       "$HOME/.crontab"
+    link_file "$(pwd)/Brewfile"      "$HOME/Brewfile"
+}
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -121,30 +162,16 @@ main() {
     local sourceFile=""
     local targetFile=""
 
-    for i in ${FILES_TO_SYMLINK[@]}; do
+    for i in "${FILES_TO_SYMLINK[@]}"; do
 
         sourceFile="$(pwd)/$i"
         targetFile="$HOME/$(printf "%s" "$i" | sed "s/.*\/\(.*\)/\1/g")"
 
-        if [ -e "$targetFile" ]; then
-            if [ "$(readlink "$targetFile")" != "$sourceFile" ]; then
-
-                ask_for_confirmation "'$targetFile' already exists, do you want to overwrite it?"
-                if answer_is_yes; then
-                    rm -rf "$targetFile"
-                    execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
-                else
-                    print_error "$targetFile → $sourceFile"
-                fi
-
-            else
-                print_success "$targetFile → $sourceFile"
-            fi
-        else
-            execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
-        fi
+        link_file "$sourceFile" "$targetFile"
 
     done
+
+    extra_links
 
 }
 

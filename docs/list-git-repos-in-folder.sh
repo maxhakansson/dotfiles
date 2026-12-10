@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Change directory to the parent folder containing your Git repositories
-cd ~/git
+cd ~/git || exit
 
 # Loop through all subfolders
 for dir in */; do

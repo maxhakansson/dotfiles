@@ -2,8 +2,7 @@
 export EDITOR="nano"
 export VISUAL="$EDITOR"
 
-# Starship prompt configuration
-export STARSHIP_CONFIG="${HOME}/dotfiles/starship.toml"
+# Starship prompt configuration (moved to ~/.config/starship.toml via symlink)
 
 # Better man page viewing with bat (falls back to less if bat not installed)
 if command -v bat &> /dev/null; then
@@ -101,5 +100,3 @@ export PATH=$PATH:$HOME/.cargo/bin
 # Add jenv to PATH for shims
 export PATH="$HOME/.jenv/bin:$PATH"
 # Note: jenv init is in .zshrc with 'eval "$(jenv init -)"'
-
-export STARSHIP_ENABLED=1 # Set to 1 to use Starship prompt instead of Powerlevel10k

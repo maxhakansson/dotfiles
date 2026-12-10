@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Mount devices
+diskutil mount "/dev/disk4"
+
 # Backup files
 rsync -avx --progress /Users/max/Documents/immich-app /Volumes/WDPASSPORT/Backup
 
@@ -19,3 +22,7 @@ rsync -avx --progress /Volumes/SamsungSSD/Music /Volumes/WDPASSPORT/Backup
 
 # Clean up unused docker data
 /usr/local/bin/docker system prune -f
+
+# Unmount volume
+diskutil unmount "/dev/disk4"
+

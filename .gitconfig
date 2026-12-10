@@ -13,7 +13,7 @@
 
     reup = rebase-update # depot_tools specific
 
-    cleanup = "!git branch --merged | grep  -v '\\*\\|master\\|develop\\|rc\\|release' | xargs -n 1 git branch -d"
+    cleanup = "!git branch --merged | grep -v '\\*\\|main\\|master\\|develop\\|rc\\|release' | xargs -n 1 git branch -d"
 
 
 [core]
@@ -73,7 +73,7 @@
 # git mergetool
 [merge]
     log = true
-    tool = sublime-merge
+    tool = sourcetree
     conflictstyle = zdiff3    # Even better than diff3
 [url "git@github.com:"]
     insteadOf = "gh:"
@@ -95,9 +95,7 @@
 [push]
     default = current
 
-[user]
-	name = Max Hakansson
-	email = mhakanss@conviva.com
+# identity lives in ~/.gitconfig.local (gitignored, machine-specific)
 
 [mergetool]
     keepBackup = false
@@ -127,8 +125,8 @@
 [init]
 	defaultBranch = main
 [difftool "sourcetree"]
-	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-	path = 
+	cmd = stree diff \"$LOCAL\" \"$REMOTE\"
+	path =
 [mergetool "sourcetree"]
-	cmd = "smerge "
+	cmd = stree merge \"$BASE\" \"$LOCAL\" \"$REMOTE\" -o \"$MERGED\"
 	trustExitCode = true

@@ -1,114 +1,78 @@
 # Max's dotfiles
 
-* If you're starting off consider forking [mathias](https://github.com/mathiasbynens/dotfiles/) or [webpro](https://github.com/webpro/dotfiles/).
+macOS dotfiles managed with [zinit](https://github.com/zdharma-continuum/zinit),
+[Starship](https://starship.rs/), and a versioned [Brewfile](./Brewfile).
 
-## Setup
-#### installing & using
+## Setup on a new machine
 
-* https://cpojer.net/posts/set-up-a-new-mac-fast
-* `xcode-select --install` and `sudo xcodebuild -license`
-* set up a new SSH key via GitHub → `Settings` → `SSH and GPG Keys` → `New SSH key`
-* Clone this repo
-* read and run parts of `setup-a-new-machine.sh`
-* read and run `symlink-setup.sh`
-  * git config needs attention, read the notes.
-* use it. yay!
+1. **Xcode Command Line Tools**
+   ```sh
+   xcode-select --install
+   sudo xcodebuild -license
+   ```
+2. **SSH key** — create one and add it to GitHub → `Settings` → `SSH and GPG Keys` → `New SSH key`.
+3. **Clone this repo** to `~/dotfiles`:
+   ```sh
+   git clone git@github.com:maxhakansson/dotfiles.git ~/dotfiles
+   ```
+4. **Homebrew + packages** — this setup keeps Homebrew in `~/.homebrew` (PATH configured in `.exports`):
+   ```sh
+   mkdir -p ~/.homebrew && curl -L https://github.com/Homebrew/brew/tarball/master | tar xz --strip 1 -C ~/.homebrew
+   export PATH="$HOME/.homebrew/bin:$HOME/.homebrew/sbin:$PATH"
+   brew bundle --file="$HOME/dotfiles/Brewfile"
+   ```
+5. **Symlink the dotfiles**
+   ```sh
+   cd ~/dotfiles && ./symlink-setup.sh
+   ```
+   This links all root dotfiles plus `bin/`, `starship.toml` → `~/.config/starship.toml`,
+   `.ssh/config`, `crontab`, and `Brewfile`. It prompts before overwriting anything.
+6. **Private config** — create your gitignored local git identity:
+   ```sh
+   $EDITOR ~/.gitconfig.local   # [user] name/email, tokens, work overrides
+   touch ~/.extra                # private aliases/exports, sourced by .zshrc
+   ```
+7. **macOS defaults** (review before running):
+   ```sh
+   ./macos.sh
+   ```
+8. **Cron jobs**
+   ```sh
+   env EDITOR=nano crontab ~/dotfiles/crontab   # see cron/ folder
+   ```
 
-#### maintenance
+For migrating an existing machine, read and run parts of
+`setup-a-new-machine.sh` — it's a copy-paste checklist, not a script to run
+in one go.
 
-* commit/push changes you want.
-* you can also hypothetically cherry-pick commits from me and mathias and our fork ecosystem.
+## What's in here
 
+### Shell
+* `.zshrc` — zinit plugin manager (zsh-completions, autosuggestions, syntax-highlighting, fzf-tab), atuin history, zoxide, fnm, jenv, direnv, starship
+* `.aliases` / `.functions` / `.exports` / `.extra` — sourced by `.zshrc` in that order; `.extra` is your private, gitignored overrides
+* `starship.toml` → `~/.config/starship.toml`
 
-## my favorite parts.
+### Installation
+* `Brewfile` — the single source of truth for Homebrew packages (`brew bundle`)
+* `symlink-setup.sh` — creates all symlinks (safe to re-run)
+* `setup-a-new-machine.sh` — manual checklist for migrating machines
+* `macos.sh` — macOS system defaults (review before running!)
+* `dock.sh` — dock setup
 
-### [`.aliases`](https://github.com/paulirish/dotfiles/blob/master/.aliases) and [`.functions`](https://github.com/paulirish/dotfiles/blob/master/.functions)
+### Git
+* `.gitconfig` — shared config; identity lives in `~/.gitconfig.local` (gitignored)
+* `.gitignore_global` / `.gitattributes`
+* `bin/git-delete-merged-branches`, `bin/git-overwritten` — git subcommands
 
-So many goodies.
+### Misc
+* `bin/` — one-off scripts (wifi-password, imgcat, roku, DNS switchers), on `$PATH` via `.exports`
+* `cron/` + `crontab` — scheduled jobs
+* `prefs/` — iTerm2/Raycast preference backups
+* `raycast/` — Raycast script commands
+* `docs/` — notes, including `homebrew-migration.md`
 
-### The "readline config" (`.inputrc`)
-Basically it makes typing into the prompt amazing.
+## Maintenance
 
-* tab like crazy for autocompletion that doesnt suck. tab all the things. srsly.
-* no more <tab><tab> that says "Display all 1745 possibilities? (y or n)" YAY
-* type `cat <uparrow>` to see your previous `cat`s and use them.
-* case insensitivity.
-* tab all the livelong day.
-
-
-
-### Moving around in folders (`z`, `...`, `cdf`)
-`z` helps you jump around to whatever folder. It uses actual real magic to determine where you should jump to. Seperately there's some `...` aliases to shorten `cd ../..` and `..`, `....` etc. Then, if you have a folder open in Finder, `cdf` will bring you to it.
-```sh
-z dotfiles
-z blog
-....      # drop back equivalent to cd ../../..
-z public
-cdf       # cd to whatever's up in Finder
-```
-`z` learns only once its installed so you'll have to cd around for a bit to get it taught.
-Lastly, I use `open .` to open Finder from this path. (That's just available normally.)
-
-
-
-## overview of files
-
-#### shell environment
-* `.aliases`
-* `.bash_profile`
-* `.bash_prompt`
-* `.bashrc`
-* `.exports`
-* `.functions`
-* `.extra` - not included, explained below
-
-#### manual run
-* `setup-a-new-machine.sh` - random apps i need installed
-* `symlink-setup.sh`  - sets up symlinks for all dotfiles and vim config.
-* `macos.sh` - run on a fresh osx setup
-* `brew.sh` & `brew-cask.sh` - homebrew initialization
-
-#### git, brah
-* `.git`
-* `.gitattributes`
-* `.gitconfig`
-* `.gitignore`
-
-
-### `.extra` for your private configuration
-
-There will be items that don't belong to be committed to a git repo, because either 1) it shoudn't be the same across your machines or 2) it shouldn't be in a git repo. Kick it off like this:
-
-`touch ~/.extra && $EDITOR $_`
-
-I have some EXPORTS, my PATH construction, and a few aliases for ssh'ing into my servers in there.
-
-I don't know how other folks manage their $PATH, but this is how I do mine:
-
-```shell
-# The top-most paths override here.
-      PATH=/opt/local/bin
-PATH=$PATH:/opt/local/sbin
-PATH=$PATH:/bin
-PATH=$PATH:~/.rvm/bin
-# ...
-
-export PATH
-```
-
-
-### Sensible OS X defaults
-
-Mathias's repo is the canonical for this, but you should probably run his or mine after reviewing it.
-
-```bash
-./.macos
-```
-
-### `~/bin`
-
-One-off binaries that aren't via an npm global or homebrew. [git open](https://github.com/paulirish/git-open), [wifi-password](https://github.com/rauchg/wifi-password), [coloredlogcat](https://developer.sinnerschrader-mobile.com/colored-logcat-reloaded/507/), [git-overwritten](https://github.com/mislav/dotfiles/blob/master/bin/git-overwritten), and `subl` for Sublime Text.
-
-### Syntax highlighting for these files
-
-If you edit this stuff, install [Dotfiles Syntax Highlighting](https://github.com/mattbanks/dotfiles-syntax-highlighting-st2) via [Package Control](http://wbond.net/sublime_packages/package_control)
+* Install/update packages by editing `Brewfile`, then `brew bundle`
+* Update zinit plugins with `update_all` (in `.functions`)
+* `~/.extra` and `~/.gitconfig.local` never get committed — keep machine-specific and private stuff there

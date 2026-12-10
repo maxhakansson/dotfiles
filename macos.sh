@@ -1,3 +1,4 @@
+#!/bin/bash
 LANGUAGES=(en sv)
 LOCALE="en_US@currency=USD"
 MEASUREMENT_UNITS="Centimeters"
@@ -29,7 +30,7 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 ###############################################################################
 
 # Set language and text formats
-defaults write NSGlobalDomain AppleLanguages -array ${LANGUAGES[@]}
+defaults write NSGlobalDomain AppleLanguages -array "${LANGUAGES[@]}"
 defaults write NSGlobalDomain AppleLocale -string "$LOCALE"
 defaults write NSGlobalDomain AppleMeasurementUnits -string "$MEASUREMENT_UNITS"
 defaults write NSGlobalDomain AppleMetricUnits -bool true

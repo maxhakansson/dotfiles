@@ -169,9 +169,9 @@ temp=$(sudo pfctl -a "com.apple.internet-sharing/base_v4" -s nat 2> >(grep -v 'A
 IFS='
 '
 set -- $temp
-array=( $@ )
-for item in ${array[@]}; do
-  echo $item;
+array=( "$@" )
+for item in "${array[@]}"; do
+  echo "$item";
 done > ruleset.conf
 cat <<EOT >> ruleset.conf
 table <drp> persist

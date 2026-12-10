@@ -6,14 +6,6 @@ for file in ~/.{extra,exports,aliases,functions}; do
 done
 unset file
 
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
-
 # history
 SAVEHIST=1000000
 HISTSIZE=1000000
@@ -41,11 +33,6 @@ source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
 autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
 
-# Load Powerlevel10k theme first (unless Starship is enabled)
-if [[ "$STARSHIP_ENABLED" != "1" ]]; then
-  zinit ice depth=1; zinit light romkatv/powerlevel10k
-fi
-
 # Load plugins
 zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
@@ -60,22 +47,7 @@ compinit
 
 # Load fzf-tab AFTER compinit
 zinit light Aloxaf/fzf-tab                    # Replace tab completion with fzf
-
-# History substring search
-zinit light zsh-users/zsh-history-substring-search
-
-# Bind keys for history substring search
-bindkey '^[[A' history-substring-search-up     # Up arrow
-bindkey '^[[B' history-substring-search-down   # Down arrow
-
-
-# Automatically list directory contents on `cd`.
-auto-ls () {
-	emulate -L zsh;
-	# explicit sexy ls'ing as aliases arent honored in here.
-	hash gls >/dev/null 2>&1 && CLICOLOR_FORCE=1 gls -aFh --color --group-directories-first || ls
-}
-chpwd_functions=( auto-ls $chpwd_functions )
+# Note: ↑/↓ history search is handled by atuin (initialized below)
 
 
 # history mgmt
@@ -125,10 +97,14 @@ fi
 # Fzf specific config
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-# Starship prompt (alternative to p10k - set STARSHIP_ENABLED=1 to use)
-if [[ "$STARSHIP_ENABLED" == "1" ]] && command -v starship &> /dev/null; then
+# Starship prompt
+if command -v starship &> /dev/null; then
   eval "$(starship init zsh)"
-else
-  # Default: Use Powerlevel10k
-  [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 fi
+
+# >>> Magnitude CLI PATH >>>
+case "$PATH" in
+  "$HOME/.magnitude/bin"|"$HOME/.magnitude/bin":*) ;;
+  *) export PATH="$HOME/.magnitude/bin:$PATH" ;;
+esac
+# <<< Magnitude CLI PATH <<<

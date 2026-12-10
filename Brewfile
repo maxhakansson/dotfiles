@@ -2,12 +2,10 @@
 # Install: brew bundle
 # Update: brew bundle dump --force
 
-tap "homebrew/cask"
-tap "homebrew/core"
-
 # Shell & Terminal
 brew "zsh"
-brew "starship"              # Modern prompt (alternative to p10k)
+brew "starship"              # Modern prompt
+brew "shellcheck"            # Shell script linting
 
 # Modern CLI Replacements
 brew "eza"                   # Better ls
@@ -15,9 +13,8 @@ brew "bat"                   # Better cat
 brew "fd"                    # Better find
 brew "ripgrep"              # Better grep
 brew "dust"                 # Better du
-brew "duf"                  # Better df
 brew "procs"                # Better ps
-brew "bottom"               # Better top/htop
+brew "htop"                 # Process viewer
 
 # Developer Tools
 brew "git"
@@ -43,8 +40,6 @@ brew "hyperfine"            # Command-line benchmarking
 brew "wget"
 brew "mtr"                  # Network diagnostics
 brew "iftop"                # Network monitoring
-brew "ncdu"                 # Disk usage analyzer
-brew "htop"                 # Process viewer
 brew "telnet"
 
 # Other Tools
@@ -55,7 +50,6 @@ brew "pidcat"               # Android logcat
 # Applications
 cask "iterm2"
 cask "visual-studio-code"
-cask "sublime-merge"
 cask "docker-desktop"
 cask "raycast"
 cask "dropbox"

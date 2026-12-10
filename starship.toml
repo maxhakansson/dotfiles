@@ -1,11 +1,16 @@
 # Starship Prompt Configuration
 # Docs: https://starship.rs/config/
 
-format = '$directory$username$git_branch$git_state$git_status$character'
+format = """
+$username$directory$git_branch$git_state$git_status$nodejs$python$rust$java$golang$cmd_duration$line_break$character"""
 
 [character]
 success_symbol = "[❯](bold green)"
 error_symbol = "[❯](bold red)"
+
+[cmd_duration]
+min_time = 500
+format = "took [$duration](bold yellow) "
 
 [directory]
 truncation_length = 3
@@ -48,7 +53,3 @@ style = "bold red"
 [golang]
 symbol = " "
 style = "bold cyan"
-
-[cmd_duration]
-min_time = 500
-format = "took [$duration](bold yellow)"

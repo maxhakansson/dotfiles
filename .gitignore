@@ -7,6 +7,10 @@
 
 .extra
 
+# ssh: only the config may be tracked; never keys
+.ssh/*
+!.ssh/config
+
 # Folder view configuration files
 .DS_Store
 Desktop.ini

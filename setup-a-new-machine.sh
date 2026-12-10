@@ -1,3 +1,4 @@
+#!/bin/bash
 # copy paste this file in bit by bit.
 # don't run it.
   echo "do not run this script in one go. hit ctrl-c NOW"
@@ -8,7 +9,7 @@
 ###  backup old machine's key items
 
 mkdir -p ~/migration/home
-cd ~/migration
+cd ~/migration || exit 1
 
 # what is worth reinstalling?
 brew leaves           > brew-list.txt    # all top-level brew installs
@@ -16,7 +17,7 @@ brew list --cask      > cask-list.txt
 npm list -g --depth=0 > npm-g-list.txt
 
 
-# then compare brew-list to what's in `brew.sh`
+# then compare brew-list to what's in the `Brewfile`
 #   comm <(sort brew-list.txt) <(sort brew.sh-cleaned-up)
 
 # let's hold on to these
@@ -43,7 +44,7 @@ cp ~/.gitconfig.local ~/migration
 cp ~/.z ~/migration # z history file.
 
 # sublime text settings
-cp "~/Library/Application Support/Sublime Text 3/Packages" ~/migration
+cp "$HOME/Library/Application Support/Sublime Text 3/Packages" ~/migration
 
 
 # iTerm settings.
@@ -81,13 +82,12 @@ xcode-select --print-path &> /dev/null
 ##############################################################################################################
 ### homebrew!
 
-# (if your machine has /usr/local locked down (like google's), you can do this to place everything in ~/.homebrew
+# This setup keeps Homebrew in ~/.homebrew (custom prefix; PATH is set in .exports)
 mkdir $HOME/.homebrew && curl -L https://github.com/Homebrew/brew/tarball/master | tar xz --strip 1 -C $HOME/.homebrew
 export PATH=$HOME/.homebrew/bin:$HOME/.homebrew/sbin:$PATH
 
-# install all the things
-./brew.sh
-./brew-cask.sh
+# install all the things from the versioned Brewfile
+brew bundle --file="$HOME/dotfiles/Brewfile"
 
 ### end of homebrew
 ##############################################################################################################
